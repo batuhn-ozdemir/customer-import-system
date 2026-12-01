@@ -12,7 +12,7 @@ frontend/dist/
 frontend/.angular/
 
 # Uploads and local files
-backend/src/CustomerImport.Api/uploads/
+uploads/
 samples/*.csv
 !samples/.gitkeep
 
