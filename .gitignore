@@ -1,0 +1,22 @@
+# .NET
+bin/
+obj/
+*.user
+.vs/
+*.log
+TestResults/
+
+# Node / Angular
+node_modules/
+frontend/dist/
+frontend/.angular/
+
+# Uploads and local files
+backend/src/CustomerImport.Api/uploads/
+samples/*.csv
+!samples/.gitkeep
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store

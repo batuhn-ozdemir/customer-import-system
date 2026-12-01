@@ -1,0 +1,11 @@
+@CustomerImport.Api_HostAddress = http://localhost:5155
+
+GET {{CustomerImport.Api_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
+
+GET {{CustomerImport.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
