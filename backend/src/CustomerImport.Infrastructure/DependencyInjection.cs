@@ -1,6 +1,8 @@
 ﻿using CustomerImport.Application.Abstractions;
 using CustomerImport.Infrastructure.Storage;
 using CustomerImport.Infrastructure.Persistence;
+using CustomerImport.Infrastructure.Queue;
+using CustomerImport.Infrastructure.Workers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -16,6 +18,8 @@ public static class DependencyInjection
             options.UseNpgsql(configuration.GetConnectionString("Default")));
         services.AddScoped<IImportJobRepository, ImportJobRepository>();
         services.AddSingleton<IFileStorage, LocalFileStorage>();
+        services.AddSingleton<IImportQueue, ImportQueue>();
+        services.AddHostedService<ImportWorker>();
 
         return services;
     }

@@ -4,6 +4,7 @@ using CustomerImport.Application.Exceptions;
 using CustomerImport.Domain.Entities;
 using CustomerImport.Domain.Enums;
 using Microsoft.Extensions.Logging;
+using System.Collections;
 
 namespace CustomerImport.Application.Services;
 
@@ -13,15 +14,18 @@ public class ImportService
 
     private readonly IFileStorage _storage;
     private readonly IImportJobRepository _repo;
+    private readonly IImportQueue _queue;
     private readonly ILogger<ImportService> _logger;
 
     public ImportService(
         IFileStorage storage,
         IImportJobRepository repo,
+        IImportQueue queue,
         ILogger<ImportService> logger)
     {
         _storage = storage;
         _repo = repo;
+        _queue = queue;
         _logger = logger;
     }
 
@@ -51,6 +55,7 @@ public class ImportService
         };
 
         await _repo.AddAsync(job, ct);
+        await _queue.EnqueueAsync(job.Id, ct);
 
         _logger.LogInformation("Dosya yüklendi. JobId={JobId}, File={File}, Size={Size}",
             job.Id, job.FileName, job.FileSize);

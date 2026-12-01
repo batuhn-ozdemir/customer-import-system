@@ -1,5 +1,6 @@
 ﻿using CustomerImport.Application.Abstractions;
 using CustomerImport.Domain.Entities;
+using CustomerImport.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 
 namespace CustomerImport.Infrastructure.Persistence;
@@ -18,4 +19,13 @@ public class ImportJobRepository : IImportJobRepository
 
     public Task<ImportJob?> GetByIdAsync(Guid id, CancellationToken ct)
         => _db.ImportJobs.FirstOrDefaultAsync(x => x.Id == id, ct);
+
+    public async Task UpdateAsync(ImportJob job, CancellationToken ct)
+    {
+        _db.ImportJobs.Update(job);
+        await _db.SaveChangesAsync(ct);
+    }
+
+    public Task<List<ImportJob>> GetByStatusAsync(ImportStatus status, CancellationToken ct)
+        => _db.ImportJobs.Where(x => x.Status == status).ToListAsync(ct);
 }
