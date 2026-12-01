@@ -20,6 +20,7 @@ public static class DependencyInjection
         services.AddSingleton<IFileStorage, LocalFileStorage>();
         services.AddSingleton<IImportQueue, ImportQueue>();
         services.AddHostedService<ImportWorker>();
+        services.AddScoped<IImportErrorRepository, ImportErrorRepository>();
 
         return services;
     }

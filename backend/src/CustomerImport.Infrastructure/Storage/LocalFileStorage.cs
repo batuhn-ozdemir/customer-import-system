@@ -25,4 +25,8 @@ public class LocalFileStorage : IFileStorage
         await content.CopyToAsync(fs, ct);
         return path;
     }
+
+    public Stream OpenRead(string path)
+    => new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read,
+        bufferSize: 81920, useAsync: true);
 }

@@ -1,4 +1,5 @@
 ﻿using CustomerImport.Application.Abstractions;
+using CustomerImport.Application.Exceptions;
 using CustomerImport.Domain.Enums;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -67,6 +68,11 @@ public class ImportWorker : BackgroundService
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
             throw;
+        }
+        catch (InvalidFileException ex)
+        {
+            _logger.LogWarning("Job geçersiz dosya yüzünden başarısız: {JobId}, {Reason}", jobId, ex.Message);
+            await MarkFailedAsync(scope, jobId, ex.Message);
         }
         catch (Exception ex)
         {
