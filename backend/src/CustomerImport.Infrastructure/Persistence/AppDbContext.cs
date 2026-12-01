@@ -34,7 +34,7 @@ public class AppDbContext : DbContext
             e.Property(x => x.Email).HasMaxLength(200).IsRequired();
             e.Property(x => x.Phone).HasMaxLength(30).IsRequired();
 
-            // mükerrer kontrolü bu index'e dayanıyor
+            // birden fazla yapma kontrolü bu indexle yapılır
             e.HasIndex(x => x.NationalId).IsUnique();
         });
 

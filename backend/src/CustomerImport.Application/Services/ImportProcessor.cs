@@ -28,7 +28,7 @@ public class ImportProcessor : IImportProcessor
         job.StartedAt = DateTime.UtcNow;
         await _repo.UpdateAsync(job, ct);
 
-        // TODO: adım 7'de gerçek işleme gelecek
+        // gerçek işleme gelecek
         await Task.Delay(TimeSpan.FromSeconds(5), ct);
 
         job.Status = ImportStatus.Completed;

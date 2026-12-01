@@ -15,7 +15,7 @@ public class LocalFileStorage : IFileStorage
 
     public async Task<string> SaveAsync(Guid jobId, Stream content, CancellationToken ct)
     {
-        // kullanıcının verdiği dosya adını diske yazmıyoruz (path traversal riski), guid kullanıyoruz
+        // kullanıcının verdiği dosya adını diske yazmıyoruz path traversal riskinden dolayı, guid kullanıyoruz
         var path = Path.Combine(_root, $"{jobId}.csv");
 
         await using var fs = new FileStream(

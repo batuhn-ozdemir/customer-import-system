@@ -1,5 +1,7 @@
 ﻿using CustomerImport.Application.Abstractions;
+using CustomerImport.Application.Csv;
 using CustomerImport.Application.Services;
+using CustomerImport.Application.Validation;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace CustomerImport.Application;
@@ -10,6 +12,9 @@ public static class DependencyInjection
     {
         services.AddScoped<ImportService>();
         services.AddScoped<IImportProcessor, ImportProcessor>();
+        services.AddSingleton<CustomerCsvReader>();
+        services.AddSingleton<RowValidator>();
+
         return services;
     }
 }
