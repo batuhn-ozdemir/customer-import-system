@@ -37,7 +37,7 @@ try
 
     app.Run();
 }
-catch (Exception ex)
+catch (Exception ex) when (ex.GetType().Name is not ("HostAbortedException" or "StopTheHostException"))
 {
     Log.Fatal(ex, "Uygulama beklenmedik şekilde kapandı.");
 }
@@ -45,3 +45,5 @@ finally
 {
     Log.CloseAndFlush();
 }
+
+public partial class Program { }
