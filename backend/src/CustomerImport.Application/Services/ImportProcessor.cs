@@ -1,5 +1,6 @@
 ﻿using CustomerImport.Application.Abstractions;
 using CustomerImport.Application.Csv;
+using CustomerImport.Application.Models;
 using CustomerImport.Application.Validation;
 using CustomerImport.Domain.Entities;
 using CustomerImport.Domain.Enums;
@@ -9,11 +10,12 @@ namespace CustomerImport.Application.Services;
 
 public class ImportProcessor : IImportProcessor
 {
+    private const int BatchSize = 5000;
     private const int ErrorBatchSize = 1000;
-    private const int ProgressInterval = 5000;
 
     private readonly IImportJobRepository _repo;
     private readonly IImportErrorRepository _errorRepo;
+    private readonly ICustomerBulkWriter _bulkWriter;
     private readonly IFileStorage _storage;
     private readonly CustomerCsvReader _reader;
     private readonly RowValidator _validator;
@@ -22,6 +24,7 @@ public class ImportProcessor : IImportProcessor
     public ImportProcessor(
         IImportJobRepository repo,
         IImportErrorRepository errorRepo,
+        ICustomerBulkWriter bulkWriter,
         IFileStorage storage,
         CustomerCsvReader reader,
         RowValidator validator,
@@ -29,6 +32,7 @@ public class ImportProcessor : IImportProcessor
     {
         _repo = repo;
         _errorRepo = errorRepo;
+        _bulkWriter = bulkWriter;
         _storage = storage;
         _reader = reader;
         _validator = validator;
@@ -58,6 +62,7 @@ public class ImportProcessor : IImportProcessor
 
         _logger.LogInformation("Job başladı. JobId={JobId}, Total={Total}", jobId, job.TotalRecords);
 
+        var batch = new List<ValidRow>(BatchSize);
         var errors = new List<ImportError>(ErrorBatchSize);
 
         await using var stream = _storage.OpenRead(job.StoredFilePath);
@@ -69,8 +74,7 @@ public class ImportProcessor : IImportProcessor
             var result = _validator.Validate(row.Data);
             if (result.IsValid)
             {
-                // TODO adım 8: result.Customer batch'e eklenip veritabanına yazılacak
-                job.SuccessCount++;
+                batch.Add(new ValidRow(row.RowNumber, result.Customer!, row.RawData));
             }
             else
             {
@@ -85,21 +89,11 @@ public class ImportProcessor : IImportProcessor
                 });
             }
 
-            if (errors.Count >= ErrorBatchSize)
-            {
-                await _errorRepo.AddRangeAsync(errors, ct);
-                errors.Clear();
-            }
-
-            if (job.ProcessedRecords % ProgressInterval == 0)
-            {
-                await _errorRepo.AddRangeAsync(errors, ct);
-                errors.Clear();
-                await _repo.UpdateAsync(job, ct);
-            }
+            if (batch.Count >= BatchSize || errors.Count >= ErrorBatchSize)
+                await FlushAsync(job, batch, errors, ct);
         }
 
-        await _errorRepo.AddRangeAsync(errors, ct);
+        await FlushAsync(job, batch, errors, ct);
 
         job.TotalRecords = job.ProcessedRecords;
         job.CompletedAt = DateTime.UtcNow;
@@ -113,8 +107,40 @@ public class ImportProcessor : IImportProcessor
         await _repo.UpdateAsync(job, ct);
 
         _logger.LogInformation(
-            "Job bitti. JobId={JobId}, Status={Status}, Processed={P}, Success={S}, Error={E}",
-            jobId, job.Status, job.ProcessedRecords, job.SuccessCount, job.ErrorCount);
+            "Job bitti. JobId={JobId}, Status={Status}, Processed={P}, Success={S}, Error={E}, Duplicate={D}",
+            jobId, job.Status, job.ProcessedRecords, job.SuccessCount, job.ErrorCount, job.DuplicateCount);
+    }
+
+    // Biriken geçerli satırları veritabanına yazar, mükerrerleri ve hataları kaydeder, ilerlemeyi günceller
+    private async Task FlushAsync(
+        ImportJob job, List<ValidRow> batch, List<ImportError> errors, CancellationToken ct)
+    {
+        if (batch.Count > 0)
+        {
+            var result = await _bulkWriter.InsertAsync(job.Id, batch, ct);
+
+            job.SuccessCount += result.Inserted;
+            job.DuplicateCount += result.Duplicates.Count;
+
+            foreach (var d in result.Duplicates)
+            {
+                errors.Add(new ImportError
+                {
+                    ImportJobId = job.Id,
+                    RowNumber = d.RowNumber,
+                    ErrorType = ImportErrorType.Duplicate,
+                    ErrorMessage = "Mükerrer kayıt: bu National ID sistemde zaten var veya dosyada daha önce geçti.",
+                    RawData = Truncate(d.RawData, 1000)
+                });
+            }
+
+            batch.Clear();
+        }
+
+        await _errorRepo.AddRangeAsync(errors, ct);
+        errors.Clear();
+
+        await _repo.UpdateAsync(job, ct);
     }
 
     private static ImportStatus DecideFinalStatus(ImportJob job)
