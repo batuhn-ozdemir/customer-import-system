@@ -21,6 +21,7 @@ public static class DependencyInjection
         services.AddSingleton<IImportQueue, ImportQueue>();
         services.AddHostedService<ImportWorker>();
         services.AddScoped<IImportErrorRepository, ImportErrorRepository>();
+        services.AddScoped<ICustomerBulkWriter, CustomerBulkWriter>();
 
         return services;
     }

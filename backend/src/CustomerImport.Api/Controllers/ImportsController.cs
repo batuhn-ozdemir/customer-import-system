@@ -9,6 +9,7 @@ namespace CustomerImport.Api.Controllers;
 [Route("api/imports")]
 public class ImportsController : ControllerBase
 {
+    // 210 mb for per request
     private const long MaxRequestSize = 210L * 1024 * 1024;
 
     private readonly ImportService _importService;

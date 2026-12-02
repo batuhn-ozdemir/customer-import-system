@@ -28,12 +28,12 @@ public class CustomerCsvReader
 
         var config = new CsvConfiguration(CultureInfo.InvariantCulture)
         {
-            HasHeaderRecord = true,
+            HasHeaderRecord = true,                        // ilk satır başlık
             DetectDelimiter = true,                       // , ; | veya tab
             TrimOptions = TrimOptions.Trim,
             PrepareHeaderForMatch = args => Normalize(args.Header),
             // Eksik kolon / bozuk tırnak durumunda exception atma, satırı validator yakalasın
-            MissingFieldFound = null,
+            MissingFieldFound = null,                     // csvHelper burada patlamasın validatora bıraksın diye null
             BadDataFound = null,
             HeaderValidated = null
         };
@@ -42,9 +42,11 @@ public class CustomerCsvReader
 
         if (!await csv.ReadAsync())
             throw new InvalidFileException("CSV dosyası boş.");
-
+        
+        // ilk satırı alır
         csv.ReadHeader();
 
+        // hızlı lookup için hashsete alır ve eksik kolon kontrolü yapar
         var headers = csv.HeaderRecord!.Select(Normalize).ToHashSet();
         var missing = RequiredHeaders.Where(h => !headers.Contains(h)).ToList();
         if (missing.Count > 0)
@@ -52,6 +54,7 @@ public class CustomerCsvReader
 
         while (await csv.ReadAsync())
         {
+            // iptal isteği var mı kontrol eder
             ct.ThrowIfCancellationRequested();
 
             var data = new CustomerRow(
@@ -64,20 +67,22 @@ public class CustomerCsvReader
                 csv.GetField("birthdate"),
                 csv.GetField("createddate"));
 
-            // Parser.Row = dosyadaki satır numarası (başlık 1. satır)
+            // Parser.Row = dosyadaki satır numarası, başlık 1. satır vs.
             yield return new ParsedRow(
                 csv.Parser.Row,
                 data,
-                csv.Parser.RawRecord.TrimEnd('\r', '\n'));
+                csv.Parser.RawRecord.TrimEnd('\r', '\n'));  // satır sonu karakterlerini kırpar ve koyar
         }
     }
 
-    // Toplam kayıt sayısı için hızlı ön sayım (satır satır, belleğe almaz)
+    // Toplam kayıt sayısı için hızlı ön sayım belleğe almadan satır satır
     public async Task<int> CountRecordsAsync(Stream stream, CancellationToken ct)
     {
         using var reader = new StreamReader(stream, Encoding.UTF8, true, 81920, leaveOpen: true);
 
         var count = 0;
+
+        // line = reader.ReadLineAsync(ct) null olmadığı sürece
         while (await reader.ReadLineAsync(ct) is { } line)
         {
             if (!string.IsNullOrWhiteSpace(line)) count++;
