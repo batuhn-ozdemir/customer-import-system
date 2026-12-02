@@ -1,8 +1,5 @@
-<<<<<<< HEAD
 # Mimari ve Teknik Tercihler
 =======
-# Mimari ve Teknik Tercihler (Kontrollü AI'dan yardım alındı)
->>>>>>> 8cbc8afa2e6e8d8914b4f258d7ce1ecefb02af60
 
 ## Katmanlar
 
