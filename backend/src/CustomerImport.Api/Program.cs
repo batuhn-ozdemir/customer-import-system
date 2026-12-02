@@ -1,5 +1,6 @@
 using CustomerImport.Application;
 using CustomerImport.Infrastructure;
+using CustomerImport.Api.Middleware;
 using Serilog;
 
 // Host kurulurken oluşan hatalar da loglansın diye önce basit bir logger
@@ -16,8 +17,13 @@ try
     builder.Services.AddControllers();
     builder.Services.AddApplication();
     builder.Services.AddInfrastructure(builder.Configuration);
+    builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+    builder.Services.AddProblemDetails();
 
     var app = builder.Build();
+
+    app.UseExceptionHandler();      
+    app.UseSerilogRequestLogging();
 
     app.UseSerilogRequestLogging();
     app.MapControllers();
