@@ -89,7 +89,12 @@ export class ImportsPage implements OnInit, OnDestroy {
 
   load() {
     this.api.list(this.page(), PAGE_SIZE).subscribe({
-      next: (d) => this.data.set(d),
+      next: (d) => {
+        this.data.set(d);
+        if (this.message().startsWith('API\'ye ulaşılamıyor')) {
+          this.message.set('');
+        }
+      },
       error: () => this.message.set('API\'ye ulaşılamıyor. API 5000 portunda çalışıyor mu?'),
     });
   }
