@@ -1,6 +1,7 @@
 ﻿using CustomerImport.Application.Dtos;
 using CustomerImport.Application.Exceptions;
 using CustomerImport.Application.Services;
+using CustomerImport.Domain.Enums;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CustomerImport.Api.Controllers;
@@ -50,5 +51,33 @@ public class ImportsController : ControllerBase
     {
         var job = await _queryService.GetAsync(id, ct);
         return job is null ? NotFound(new { error = "İşlem bulunamadı." }) : Ok(job);
+    }
+
+    [HttpGet("{id:guid}/errors")]
+    public async Task<IActionResult> GetErrors(
+    Guid id,
+    [FromQuery] ImportErrorType? type,
+    [FromQuery] int page = 1,
+    [FromQuery] int pageSize = 50,
+    CancellationToken ct = default)
+    {
+        if (await _queryService.GetAsync(id, ct) is null)
+            return NotFound(new { error = "İşlem bulunamadı." });
+
+        return Ok(await _queryService.GetErrorsAsync(id, type, page, pageSize, ct));
+    }
+
+    [HttpGet("{id:guid}/errors/export")]
+    public async Task<IActionResult> ExportErrors(Guid id, CancellationToken ct)
+    {
+        if (await _queryService.GetAsync(id, ct) is null)
+            return NotFound(new { error = "İşlem bulunamadı." });
+
+        Response.ContentType = "text/csv; charset=utf-8";
+        Response.Headers.ContentDisposition = $"attachment; filename=\"import-{id}-errors.csv\"";
+
+        // dosya belleğe alınmadan doğrudan response'a akıyor
+        await _queryService.WriteErrorReportAsync(id, Response.Body, ct);
+        return new EmptyResult();
     }
 }

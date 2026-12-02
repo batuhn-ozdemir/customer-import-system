@@ -1,5 +1,6 @@
 ﻿using CustomerImport.Application.Abstractions;
 using CustomerImport.Domain.Entities;
+using CustomerImport.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 
 namespace CustomerImport.Infrastructure.Persistence;
@@ -21,4 +22,28 @@ public class ImportErrorRepository : IImportErrorRepository
         foreach (var e in errors)
             _db.Entry(e).State = EntityState.Detached;
     }
+
+    public async Task<(List<ImportError> Items, int Total)> GetPagedAsync(
+    Guid jobId, ImportErrorType? type, int page, int pageSize, CancellationToken ct)
+    {
+        var query = _db.ImportErrors.AsNoTracking().Where(x => x.ImportJobId == jobId);
+
+        if (type.HasValue)
+            query = query.Where(x => x.ErrorType == type.Value);
+
+        var total = await query.CountAsync(ct);
+        var items = await query
+            .OrderBy(x => x.RowNumber).ThenBy(x => x.Id)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync(ct);
+
+        return (items, total);
+    }
+
+    public IAsyncEnumerable<ImportError> StreamByJobAsync(Guid jobId)
+        => _db.ImportErrors.AsNoTracking()
+            .Where(x => x.ImportJobId == jobId)
+            .OrderBy(x => x.RowNumber).ThenBy(x => x.Id)
+            .AsAsyncEnumerable();
 }

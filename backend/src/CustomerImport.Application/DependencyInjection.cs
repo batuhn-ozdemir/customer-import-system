@@ -15,6 +15,7 @@ public static class DependencyInjection
         services.AddSingleton<CustomerCsvReader>();
         services.AddSingleton<RowValidator>();
         services.AddScoped<ImportQueryService>();
+        services.AddSingleton<ErrorReportWriter>();
 
         return services;
     }
