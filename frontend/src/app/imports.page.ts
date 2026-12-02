@@ -1,12 +1,13 @@
 import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { ApiService, ImportJob, Paged } from './api.service';
 
 const PAGE_SIZE = 10;
 
 @Component({
   selector: 'app-imports',
-  imports: [DatePipe],
+  imports: [DatePipe, RouterLink],
   template: `
     <section class="card">
       <h2>CSV Yükle</h2>
@@ -39,7 +40,7 @@ const PAGE_SIZE = 10;
             <tbody>
               @for (j of d.items; track j.id) {
                 <tr>
-                  <td>{{ j.fileName }}</td>
+                  <td><a [routerLink]="['/imports', j.id]">{{ j.fileName }}</a></td>
                   <td>{{ j.uploadedAt | date: 'dd.MM.yyyy HH:mm:ss' }}</td>
                   <td><span [class]="'badge ' + j.status">{{ j.status }}</span></td>
                   <td>
