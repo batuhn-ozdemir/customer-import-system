@@ -10,6 +10,28 @@ services:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d customerimport"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    profiles: ["full"]
+    build: ./backend
+    container_name: customerimport-api
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Default: Host=db;Port=5432;Database=customerimport;Username=postgres;Password=postgres
+      Storage__UploadPath: /data/uploads
+    ports:
+      - "5000:8080"
+    volumes:
+      - uploads:/data/uploads
 
 volumes:
   pgdata:
+  uploads:

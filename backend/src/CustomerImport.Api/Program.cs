@@ -1,6 +1,8 @@
+using CustomerImport.Api.Middleware;
 using CustomerImport.Application;
 using CustomerImport.Infrastructure;
-using CustomerImport.Api.Middleware;
+using CustomerImport.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 using Serilog;
 
@@ -23,6 +25,11 @@ try
     builder.Services.AddOpenApi();
 
     var app = builder.Build();
+
+    using (var scope = app.Services.CreateScope())
+    {
+        scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.Migrate();
+    }
 
     app.UseExceptionHandler();      
     app.UseSerilogRequestLogging();
