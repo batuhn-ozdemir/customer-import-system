@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 # Müşteri Aktarım Sistemi 
+=======
+# Müşteri Aktarım Sistemi (AI ile üretildi, kontrol edildi)
+>>>>>>> 8cbc8afa2e6e8d8914b4f258d7ce1ecefb02af60
 
 CSV dosyalarıyla gelen müşteri kayıtlarını doğrulayıp PostgreSQL'e aktaran, arka planda çalışan bir sistem. Tek dosyada 1 milyon satıra kadar denenmiştir. .NET backend ve Angular arayüzden oluşur.
 
