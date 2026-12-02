@@ -1,6 +1,7 @@
 using CustomerImport.Application;
 using CustomerImport.Infrastructure;
 using CustomerImport.Api.Middleware;
+using Scalar.AspNetCore;
 using Serilog;
 
 // Host kurulurken oluşan hatalar da loglansın diye önce basit bir logger
@@ -19,13 +20,19 @@ try
     builder.Services.AddInfrastructure(builder.Configuration);
     builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
     builder.Services.AddProblemDetails();
+    builder.Services.AddOpenApi();
 
     var app = builder.Build();
 
     app.UseExceptionHandler();      
     app.UseSerilogRequestLogging();
 
-    app.UseSerilogRequestLogging();
+    if (app.Environment.IsDevelopment())
+    {
+        app.MapOpenApi();               // /openapi/v1.json
+        app.MapScalarApiReference();    // /scalar/v1
+    }
+
     app.MapControllers();
 
     app.Run();
