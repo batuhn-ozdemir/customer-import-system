@@ -44,7 +44,7 @@ public class AppDbContext : DbContext
             e.HasKey(x => x.Id);
             e.Property(x => x.ErrorType).HasConversion<string>().HasMaxLength(20);
             e.Property(x => x.ErrorMessage).HasMaxLength(1000).IsRequired();
-            e.HasIndex(x => x.ImportJobId);
+            e.HasIndex(x => new { x.ImportJobId, x.RowNumber });
 
             e.HasOne(x => x.ImportJob)
              .WithMany(j => j.Errors)
