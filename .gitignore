@@ -20,3 +20,5 @@ samples/*.csv
 .idea/
 .vscode/
 .DS_Store
+
+logs/

@@ -1,14 +1,34 @@
 using CustomerImport.Application;
 using CustomerImport.Infrastructure;
+using Serilog;
 
-var builder = WebApplication.CreateBuilder(args);
+// Host kurulurken oluşan hatalar da loglansın diye önce basit bir logger
+Log.Logger = new LoggerConfiguration().WriteTo.Console().CreateBootstrapLogger();
 
-builder.Services.AddControllers();
-builder.Services.AddApplication();
-builder.Services.AddInfrastructure(builder.Configuration);
+try
+{
+    var builder = WebApplication.CreateBuilder(args);
 
-var app = builder.Build();
+    builder.Host.UseSerilog((ctx, services, cfg) => cfg
+        .ReadFrom.Configuration(ctx.Configuration)
+        .ReadFrom.Services(services));
 
-app.MapControllers();
+    builder.Services.AddControllers();
+    builder.Services.AddApplication();
+    builder.Services.AddInfrastructure(builder.Configuration);
 
-app.Run();
+    var app = builder.Build();
+
+    app.UseSerilogRequestLogging();
+    app.MapControllers();
+
+    app.Run();
+}
+catch (Exception ex)
+{
+    Log.Fatal(ex, "Uygulama beklenmedik şekilde kapandı.");
+}
+finally
+{
+    Log.CloseAndFlush();
+}
