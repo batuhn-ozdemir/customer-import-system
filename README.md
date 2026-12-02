@@ -1,5 +1,4 @@
 # Müşteri Aktarım Sistemi 
-=======
 
 CSV dosyalarıyla gelen müşteri kayıtlarını doğrulayıp PostgreSQL'e aktaran, arka planda çalışan bir sistem. Tek dosyada 1 milyon satıra kadar denenmiştir. .NET backend ve Angular arayüzden oluşur.
 

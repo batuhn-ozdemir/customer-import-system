@@ -1,5 +1,4 @@
 # Mimari ve Teknik Tercihler
-=======
 
 ## Katmanlar
 
@@ -37,7 +36,7 @@ ImportWorker (N paralel tüketici)
 
 | Konu | Tercih | Gerekçe |
 |---|---|---|
-| Arka plan işleme | `Channel<Guid>` + `BackgroundService` | Ek altyapı (RabbitMQ vb.) gerektirmez. Kuyrukta sadece ID taşınır |
+| Arka plan işleme | `Channel<Guid>` + `BackgroundService` | Yükleme isteği dosyayı işlemeyi beklemeden hemen dönsün ve aynı anda birden fazla dosya işlenebilsin diye bellek içi bir kuyruk ile sürekli çalışan bir worker kullandık. RabbitMQ gibi ayrı bir servis kurmak bu ödev için gereksiz olurdu. Kuyrukta dosya değil sadece iş numarası (Guid) taşınır, işin gerçek durumu veritabanında durduğu için uygulama yeniden başlarsa bekleyen işler tekrar kuyruğa alınır. |
 | Eşzamanlı dosya | Ayarlanabilir tüketici sayısı (`Import:MaxConcurrentJobs`) | Her job kendi DI scope'unda, yani kendi `DbContext`'inde çalışır (`DbContext` thread-safe değil) |
 | Bellek | `IAsyncEnumerable` ile satır satır okuma, 5000'lik batch | Dosya hiçbir zaman belleğe tümüyle alınmaz |
 | Toplu yazma | Npgsql binary `COPY` ile geçici tabloya, oradan `INSERT … SELECT` | EF ile tek tek insert 1M satırda çok yavaş. Staging, mükerrer yönetimini tek SQL'e indirir |
@@ -67,13 +66,9 @@ Kuyruk bellekte olduğu için, servis başlarken `ImportWorker` şunu yapar: `Pe
 
 ## Bilinçli olarak yapılmayanlar
 
-- **Kalıcı kuyruk** (RabbitMQ, Hangfire): ödev kapsamı için gereksiz karmaşıklık. Ölçeklenecekse ilk değişecek yer burasıdır.
+- **Kalıcı kuyruk** (RabbitMQ, Hangfire): şuan için gereksiz karmaşıklık. Ölçeklenecekse ilk değişecek yer burası olur.
 - **Yarım işi devam ettirme / checkpoint**
 - **Kimlik doğrulama, yetkilendirme**
 - **Dosya temizliği:** işlenen dosyalar silinmez
 - **`IOptions` ile tipli ayar:** yapılandırma şu an anahtar ile okunuyor
 - **`IImportService` arayüzü:** tek implementasyon olduğu ve integration testler gerçek servisi kullandığı için eklenmedi
-
-## Test stratejisi
-
-Unit testler iş kurallarını izole doğrular. Integration testler gerçek PostgreSQL ile uçtan uca çalışır ve özellikle eşzamanlı yüklemede veri tutarlılığını kanıtlar.
