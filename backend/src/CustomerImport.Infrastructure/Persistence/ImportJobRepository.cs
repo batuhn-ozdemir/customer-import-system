@@ -28,4 +28,19 @@ public class ImportJobRepository : IImportJobRepository
 
     public Task<List<ImportJob>> GetByStatusAsync(ImportStatus status, CancellationToken ct)
         => _db.ImportJobs.Where(x => x.Status == status).ToListAsync(ct);
+
+    public async Task<(List<ImportJob> Items, int Total)> GetPagedAsync(
+    int page, int pageSize, CancellationToken ct)
+    {
+        var query = _db.ImportJobs.AsNoTracking();
+
+        var total = await query.CountAsync(ct);
+        var items = await query
+            .OrderByDescending(x => x.UploadedAt)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync(ct);
+
+        return (items, total);
+    }
 }

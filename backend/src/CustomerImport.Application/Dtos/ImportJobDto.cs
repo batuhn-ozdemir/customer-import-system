@@ -14,10 +14,18 @@ public record ImportJobDto(
     int ProcessedRecords,
     int SuccessCount,
     int ErrorCount,
-    int DuplicateCount)
+    int DuplicateCount,
+    int ProgressPercent,
+    double? DurationSeconds,
+    string? FailureReason)
 {
     public static ImportJobDto From(ImportJob j) => new(
         j.Id, j.FileName, j.FileSize, j.UploadedAt, j.Status.ToString(),
         j.StartedAt, j.CompletedAt, j.TotalRecords, j.ProcessedRecords,
-        j.SuccessCount, j.ErrorCount, j.DuplicateCount);
+        j.SuccessCount, j.ErrorCount, j.DuplicateCount,
+        j.TotalRecords > 0 ? (int)(j.ProcessedRecords * 100L / j.TotalRecords) : 0,
+        j.StartedAt.HasValue && j.CompletedAt.HasValue
+            ? (j.CompletedAt.Value - j.StartedAt.Value).TotalSeconds
+            : null,
+        j.FailureReason);
 }

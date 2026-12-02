@@ -13,10 +13,12 @@ public class ImportsController : ControllerBase
     private const long MaxRequestSize = 210L * 1024 * 1024;
 
     private readonly ImportService _importService;
+    private readonly ImportQueryService _queryService;
 
-    public ImportsController(ImportService importService)
+    public ImportsController(ImportService importService, ImportQueryService queryService)
     {
         _importService = importService;
+        _queryService = queryService;
     }
 
     [HttpPost]
@@ -36,5 +38,17 @@ public class ImportsController : ControllerBase
         {
             return BadRequest(new { error = ex.Message });
         }
+    }
+
+    [HttpGet]
+    public async Task<ActionResult<PagedResult<ImportJobDto>>> List(
+        [FromQuery] int page = 1, [FromQuery] int pageSize = 20, CancellationToken ct = default)
+        => Ok(await _queryService.ListAsync(page, pageSize, ct));
+
+    [HttpGet("{id:guid}")]
+    public async Task<ActionResult<ImportJobDto>> GetById(Guid id, CancellationToken ct)
+    {
+        var job = await _queryService.GetAsync(id, ct);
+        return job is null ? NotFound(new { error = "İşlem bulunamadı." }) : Ok(job);
     }
 }
