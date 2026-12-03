@@ -65,28 +65,28 @@ public class RowValidatorTests
     }
 
     [Theory]
-    [InlineData("5551112233")]
-    [InlineData("05551112233")]
-    [InlineData("+90 555 111 22 33")]
-    [InlineData("0 (555) 111 22 33")]
+    [InlineData("5550192619")]
+    [InlineData("05550192619")]
+    [InlineData("+90 555 019 26 19")]
+    [InlineData("0 (555) 019 26 19")]
     public void Phone_numbers_are_normalized_to_ten_digits(string phone)
     {
         var result = _validator.Validate(ValidRow() with { Phone = phone });
 
         Assert.True(result.IsValid);
-        Assert.Equal("5551112233", result.Customer!.Phone);
+        Assert.Equal("5550192619", result.Customer!.Phone);
     }
 
     [Theory]
-    [InlineData("1985-03-15")]
-    [InlineData("15.03.1985")]
-    [InlineData("15/03/1985")]
+    [InlineData("2002-05-16")]
+    [InlineData("16.05.2002")]
+    [InlineData("16/05/2002")]
     public void Supported_date_formats_are_parsed(string date)
     {
         var result = _validator.Validate(ValidRow() with { BirthDate = date });
 
         Assert.True(result.IsValid);
-        Assert.Equal(new DateTime(1985, 3, 15), result.Customer!.BirthDate);
+        Assert.Equal(new DateTime(2002, 5, 16), result.Customer!.BirthDate);
     }
 
     [Fact]
